@@ -1,0 +1,243 @@
+{
+  "info": {
+    "name": "WorkFlowX API Collection",
+    "_postman_id": "7f6b4b3d-8a1e-4b64-9a88-workflowx001",
+    "description": "Postman-compatible REST API collection for WorkFlowX – Employee Management & Workflow System.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api", "type": "string" },
+    { "key": "token", "value": "", "type": "string" }
+  ],
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      { "key": "token", "value": "{{token}}", "type": "string" }
+    ]
+  },
+  "item": [
+    {
+      "name": "Health",
+      "item": [
+        {
+          "name": "API & DB Health Check",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/health"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login (Admin / Manager / Employee)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res && res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token', res.data.token);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@workflowx.com\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "url": "{{baseUrl}}/auth/login"
+          }
+        },
+        {
+          "name": "Get Current User (/me)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/auth/logout"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Departments",
+      "item": [
+        {
+          "name": "List Departments",
+          "request": { "method": "GET", "url": "{{baseUrl}}/departments" }
+        },
+        {
+          "name": "Create Department (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"department_name\": \"Product Design\",\n  \"description\": \"UX research and product interface design.\"\n}"
+            },
+            "url": "{{baseUrl}}/departments"
+          }
+        },
+        {
+          "name": "Update Department (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"department_name\": \"Product & Design\",\n  \"description\": \"Product strategy and design systems.\"\n}"
+            },
+            "url": "{{baseUrl}}/departments/1"
+          }
+        },
+        {
+          "name": "Delete Department (Admin)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/departments/4" }
+        }
+      ]
+    },
+    {
+      "name": "Employees",
+      "item": [
+        {
+          "name": "List Employees (Paginated & Filtered)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/employees?page=1&limit=10"
+          }
+        },
+        {
+          "name": "Get Employee by ID",
+          "request": { "method": "GET", "url": "{{baseUrl}}/employees/4" }
+        },
+        {
+          "name": "Create Employee (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Karan Malhotra\",\n  \"email\": \"karan.malhotra@workflowx.com\",\n  \"password\": \"Employee@123\",\n  \"role\": \"employee\",\n  \"department_id\": 1,\n  \"manager_id\": 2,\n  \"phone\": \"+91-9876500099\",\n  \"designation\": \"DevOps Engineer\",\n  \"joining_date\": \"2026-12-15\"\n}"
+            },
+            "url": "{{baseUrl}}/employees"
+          }
+        },
+        {
+          "name": "Update Employee (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"designation\": \"Lead Software Engineer\",\n  \"department_id\": 1,\n  \"manager_id\": 2\n}"
+            },
+            "url": "{{baseUrl}}/employees/4"
+          }
+        },
+        {
+          "name": "Delete Employee (Admin)",
+          "request": { "method": "DELETE", "url": "{{baseUrl}}/employees/9" }
+        }
+      ]
+    },
+    {
+      "name": "Leaves",
+      "item": [
+        {
+          "name": "Submit Leave Request",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"leave_type\": \"annual\",\n  \"start_date\": \"2027-03-10\",\n  \"end_date\": \"2027-03-12\",\n  \"reason\": \"Planned family trip.\"\n}"
+            },
+            "url": "{{baseUrl}}/leaves"
+          }
+        },
+        {
+          "name": "My Leave Requests & Balances",
+          "request": { "method": "GET", "url": "{{baseUrl}}/leaves/my-requests?page=1&limit=10" }
+        },
+        {
+          "name": "List Leave Requests (Admin / Manager)",
+          "request": { "method": "GET", "url": "{{baseUrl}}/leaves?status=pending&page=1&limit=10" }
+        },
+        {
+          "name": "Get Leave Request Details",
+          "request": { "method": "GET", "url": "{{baseUrl}}/leaves/5" }
+        },
+        {
+          "name": "Approve Leave Request (Manager / Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"remarks\": \"Approved. Handover verified.\"\n}"
+            },
+            "url": "{{baseUrl}}/leaves/5/approve"
+          }
+        },
+        {
+          "name": "Reject Leave Request (Manager / Admin)",
+          "request": {
+            "method": "PATCH",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"remarks\": \"Critical deployment scheduled on these dates.\"\n}"
+            },
+            "url": "{{baseUrl}}/leaves/6/reject"
+          }
+        },
+        {
+          "name": "Cancel Pending Leave Request (Owner)",
+          "request": { "method": "PATCH", "url": "{{baseUrl}}/leaves/7/cancel" }
+        }
+      ]
+    },
+    {
+      "name": "Dashboards & Reports",
+      "item": [
+        {
+          "name": "Admin Dashboard",
+          "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/admin" }
+        },
+        {
+          "name": "Manager Dashboard",
+          "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/manager" }
+        },
+        {
+          "name": "Employee Dashboard",
+          "request": { "method": "GET", "url": "{{baseUrl}}/dashboard/employee" }
+        },
+        {
+          "name": "Department Summary Report",
+          "request": { "method": "GET", "url": "{{baseUrl}}/reports/department-summary" }
+        },
+        {
+          "name": "Leave Summary Report",
+          "request": { "method": "GET", "url": "{{baseUrl}}/reports/leave-summary" }
+        }
+      ]
+    }
+  ]
+}
+
